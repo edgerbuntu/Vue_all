@@ -1,22 +1,49 @@
 <template>
-  
-  <div>
+  <div class="container">
 
-    <!-- This is the task name input -->
-    <input 
-     type="text" v-model="taskText"/> 
+    <h1>Task Buddy</h1>
 
-    <!-- This button -->
-    <button @click="addTask"> Add Task </button>
+    <!-- Input Area -->
+    <div class="input-group">
+      <input 
+        type="text" 
+        v-model="taskText"
+        placeholder="Enter a new task..."
+      />
+      <button class="add-btn" @click="addTask">
+        Add
+      </button>
+    </div>
 
-    <!-- This will show all tasks -->
-    <div v-for="(task, index) in tasks" :key="index">
-      
-      <!-- Display the task text -->
-      {{ task }}
+    <!-- Task List -->
+    <div 
+      v-for="(task, index) in tasks" 
+      :key="index"
+      class="task-item"
+    >
 
-      <!-- Delete button for each task -->
-      <button @click="deleteTask(index)"> Delete </button>
+      <!-- Task Text -->
+      <span :class="{ completed: task.completed }">
+        {{ task.text }}
+      </span>
+
+      <div class="btn-group">
+        <!-- Complete Button -->
+        <button 
+          class="complete-btn"
+          @click="toggleComplete(index)"
+        >
+          {{ task.completed ? "Undo" : "Complete" }}
+        </button>
+
+        <!-- Delete Button -->
+        <button 
+          class="delete-btn"
+          @click="deleteTask(index)"
+        >
+          Delete
+        </button>
+      </div>
 
     </div>
 
@@ -28,25 +55,99 @@
 import { ref } from "vue"
 
 const taskText = ref("")
-
 const tasks = ref([])
 
 function addTask() {
-  // If input is empty, do nothing
-  if (taskText.value === "") return
+  if (taskText.value.trim() === "") return
 
-  // Push the input text into the tasks array
-  tasks.value.push(taskText.value)
+  tasks.value.push({
+    text: taskText.value,
+    completed: false
+  })
 
-  // Clear the input field
   taskText.value = ""
 }
 
-// Function to delete a task
 function deleteTask(index) {
-
   tasks.value.splice(index, 1)
+}
 
+function toggleComplete(index) {
+  tasks.value[index].completed = !tasks.value[index].completed
 }
 
 </script>
+
+<style>
+
+.container {
+  max-width: 450px;
+  margin: 50px auto;
+  font-family: Arial, sans-serif;
+}
+
+h1 {
+  text-align: center;
+}
+
+.input-group {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+input {
+  flex: 1;
+  padding: 8px;
+}
+
+button {
+  padding: 6px 10px;
+  cursor: pointer;
+  border: none;
+  border-radius: 4px;
+}
+
+/* Add button */
+.add-btn {
+  background-color: #3498db;
+  color: white;
+}
+
+/* Task item */
+.task-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px;
+  margin-bottom: 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+/* Group buttons */
+.btn-group {
+  display: flex;
+  gap: 6px;
+}
+
+/* Complete button */
+.complete-btn {
+  background-color: #2ecc71;
+  color: white;
+}
+
+/* Delete button */
+.delete-btn {
+  background-color: #e74c3c;
+  color: white;
+}
+
+/* Completed task style */
+.completed {
+  text-decoration: line-through;
+  color: #2ecc71;
+  font-weight: bold;
+}
+
+</style>
